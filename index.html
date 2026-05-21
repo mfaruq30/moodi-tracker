@@ -1,0 +1,2352 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moodi">
+<meta name="theme-color" content="#07090c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Moodi - 84 Days</title>
+</head>
+<body><style>
+  @font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(https://cdn.jsdelivr.net/fontsource/fonts/inter:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+  }
+  @font-face {
+    font-family: 'Fraunces Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(https://cdn.jsdelivr.net/fontsource/fonts/fraunces:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 800;
+    src: url(https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+  }
+  :root {
+    --bg-0: #07090c;
+    --bg-1: #0c1015;
+    --bg-2: #11161d;
+    --bg-3: #181f28;
+    --line: rgba(255,255,255,0.06);
+    --line-2: rgba(255,255,255,0.10);
+    --fg-0: #f6f3ec;
+    --fg-1: rgba(246,243,236,0.78);
+    --fg-2: rgba(246,243,236,0.52);
+    --fg-3: rgba(246,243,236,0.32);
+
+    --amber: #f5b056;
+    --amber-soft: rgba(245,176,86,0.14);
+    --amber-glow: rgba(245,176,86,0.55);
+    --ember: #e87a3e;
+    --teal: #58d3c4;
+    --rose: #f17a7a;
+    --green: #8ed27a;
+
+    --sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    --serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+    --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 22px;
+    --r-xl: 32px;
+
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 60px -28px rgba(0,0,0,0.7);
+  }
+
+  * { box-sizing: border-box; }
+  .tracker-root {
+    position: relative;
+    font-family: var(--sans);
+    color: var(--fg-0);
+    background: var(--bg-0);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+    border-radius: var(--r-lg);
+    min-height: 800px;
+  }
+
+  /* ===== AMBIENT BACKDROP ===== */
+  .stage {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .aurora {
+    position: absolute;
+    width: 80vmax; height: 80vmax;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .aurora.a { background: radial-gradient(closest-side, rgba(245,176,86,0.45), transparent 70%); top: -30vmax; left: -20vmax; }
+  .aurora.b { background: radial-gradient(closest-side, rgba(232,122,62,0.30), transparent 70%); bottom: -35vmax; right: -25vmax; animation-delay: -8s; animation-duration: 30s; }
+  .aurora.c { background: radial-gradient(closest-side, rgba(88,211,196,0.18), transparent 70%); top: 30vh; right: -10vmax; animation-delay: -14s; animation-duration: 36s; }
+  @keyframes drift {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    50%  { transform: translate3d(4vw,-3vh,0) scale(1.08); }
+    100% { transform: translate3d(-3vw,4vh,0) scale(0.95); }
+  }
+  .grain {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+  }
+
+  /* ===== SHELL ===== */
+  .shell {
+    position: relative; z-index: 2;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 28px 80px;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    font-weight: 500;
+  }
+  .topbar .brand {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--fg-2);
+  }
+  .brand-mark {
+    width: 22px; height: 22px;
+    position: relative;
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%;
+  }
+  .brand-mark::before { background: var(--amber); filter: blur(6px); opacity: 0.7; }
+  .brand-mark::after {
+    background: linear-gradient(135deg, var(--amber), var(--ember));
+    transform: scale(0.5);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.2);
+  }
+  .live-dot {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(142,210,122,0.5);
+    animation: pulse 1.8s ease-out infinite;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(142,210,122,0.55); }
+    100% { box-shadow: 0 0 0 10px rgba(142,210,122,0); }
+  }
+  .clock {
+    font-family: var(--mono);
+    color: var(--fg-1);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    border-radius: var(--r-xl);
+    padding: 44px 44px 36px;
+    margin-bottom: 26px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(245,176,86,0.10), transparent 50%),
+      linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(800px 240px at 90% -10%, var(--amber-soft), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    position: relative;
+  }
+  .hero-left { min-width: 0; flex: 1; }
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    font-weight: 600;
+    margin: 0 0 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow .sep { width: 24px; height: 1px; background: var(--fg-3); }
+  .greeting {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(40px, 6vw, 84px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0 0 18px;
+    color: var(--fg-0);
+  }
+  .greeting .accent {
+    font-style: italic;
+    color: var(--amber);
+    font-weight: 400;
+    text-shadow: 0 0 40px var(--amber-glow);
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--fg-2);
+    margin: 0;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  /* Day counter dial */
+  .dial {
+    position: relative;
+    width: 200px; height: 200px;
+    flex-shrink: 0;
+  }
+  .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .dial .track { stroke: rgba(255,255,255,0.06); }
+  .dial .fill  { stroke: url(#dialGrad); transition: stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1); filter: drop-shadow(0 0 6px var(--amber-glow)); }
+  .dial-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .dial-num {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--fg-0);
+    letter-spacing: -0.04em;
+  }
+  .dial-of { font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em; color: var(--fg-3); text-transform: uppercase; margin-top: 6px; }
+
+  /* Phase strip */
+  .phase-strip {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 24px;
+    align-items: end;
+  }
+  .phase-item .lbl {
+    font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--fg-3); font-weight: 600; margin: 0 0 8px;
+  }
+  .phase-item .val {
+    font-family: var(--serif); font-weight: 400; font-size: 22px;
+    color: var(--fg-0); line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .phase-item .val .sm { font-size: 13px; color: var(--fg-2); font-family: var(--sans); }
+  .anchor-progress {
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    min-width: 200px;
+  }
+  .anchor-progress .lbl {
+    font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--fg-3); font-weight: 600;
+  }
+  .pip-row { display: flex; gap: 6px; }
+  .pip {
+    width: 36px; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+    transition: all 0.4s cubic-bezier(.2,.7,.2,1);
+  }
+  .pip.on {
+    background: var(--amber);
+    box-shadow: 0 0 12px var(--amber-glow);
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin-bottom: 32px;
+    width: fit-content;
+    backdrop-filter: blur(20px);
+  }
+  .tab {
+    background: transparent; border: none; color: var(--fg-2);
+    padding: 10px 22px;
+    font: 500 13px var(--sans);
+    cursor: pointer;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+    position: relative;
+    transition: color 0.2s ease;
+  }
+  .tab:hover { color: var(--fg-0); }
+  .tab.active {
+    color: var(--bg-0);
+    background: linear-gradient(180deg, #fff, #e9e3d6);
+    box-shadow: 0 6px 20px -8px rgba(255,255,255,0.3), 0 1px 0 rgba(0,0,0,0.4);
+  }
+
+  /* ===== PANELS ===== */
+  .panel { display: none; animation: fadeUp 0.5s cubic-bezier(.2,.7,.2,1); }
+  .panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Day nav strip */
+  .day-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .day-nav-current {
+    font-family: var(--serif);
+    font-size: 20px; font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--fg-1);
+  }
+  .day-nav-current .small { font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.18em; text-transform: uppercase; margin-left: 12px; }
+  .day-nav-btns { display: flex; gap: 6px; }
+  .day-nav-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    color: var(--fg-1);
+    width: 36px; height: 36px; border-radius: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .day-nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.06); border-color: var(--line-2); color: var(--fg-0); }
+  .day-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .day-nav-btn i { font-size: 16px; }
+  .today-pill {
+    font: 500 11px var(--mono);
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 6px 12px; border-radius: 999px;
+    margin-left: 12px;
+  }
+
+  /* Section headers */
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 32px 4px 14px;
+  }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--fg-3); font-weight: 600;
+    display: flex; align-items: center; gap: 12px;
+    margin: 0;
+  }
+  .section-label .dash { width: 24px; height: 1px; background: var(--fg-3); }
+  .section-label em { font-family: var(--serif); font-style: italic; color: var(--fg-2); text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 400; }
+  .section-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-2);
+    letter-spacing: 0.06em;
+  }
+  .section-meta strong { color: var(--amber); font-weight: 500; }
+
+  /* ===== TASK CARDS ===== */
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+  .task {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 18px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+    overflow: hidden;
+    user-select: none;
+  }
+  .task::before {
+    content:''; position: absolute; inset: 0;
+    background: radial-gradient(400px 80px at var(--mx,50%) 50%, rgba(255,255,255,0.04), transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .task:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .task:hover::before { opacity: 1; }
+  .task.done {
+    background: linear-gradient(180deg, rgba(142,210,122,0.04), rgba(142,210,122,0.01));
+    border-color: rgba(142,210,122,0.15);
+  }
+  .task.counter-task { cursor: default; }
+
+  .check {
+    width: 28px; height: 28px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.2);
+    transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+    position: relative;
+  }
+  .check i { font-size: 16px; color: var(--bg-0); opacity: 0; transform: scale(0.3); transition: all 0.3s cubic-bezier(.5,1.7,.5,.8); }
+  .task.done .check {
+    background: linear-gradient(135deg, var(--green), #6ec55a);
+    border-color: var(--green);
+    box-shadow: 0 0 24px rgba(142,210,122,0.4), 0 0 0 0 rgba(142,210,122,0.4);
+    animation: pop 0.5s cubic-bezier(.5,1.7,.5,.8);
+  }
+  .task.done .check i { opacity: 1; transform: scale(1); }
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .task-icon-wrap {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .task-icon-wrap i { font-size: 20px; color: var(--fg-1); }
+  .task.done .task-icon-wrap { background: rgba(142,210,122,0.06); border-color: rgba(142,210,122,0.18); }
+  .task.done .task-icon-wrap i { color: var(--green); }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font: 500 15px var(--sans); margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
+  .task.done .task-title { color: var(--fg-2); }
+  .task-meta { font-size: 12.5px; color: var(--fg-2); margin: 3px 0 0; line-height: 1.4; }
+
+  .task-tag {
+    font: 600 9px var(--mono);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .tag-anchor { background: var(--amber-soft); color: var(--amber); }
+  .tag-float { background: rgba(88,211,196,0.10); color: var(--teal); }
+
+  .counter-ui {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .ctrl-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: var(--fg-1);
+    font-size: 18px; font-weight: 300;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.08); color: var(--fg-0); }
+  .ctrl-btn:active { transform: scale(0.9); }
+  .counter-val {
+    font: 500 13px var(--mono);
+    color: var(--fg-0);
+    min-width: 60px;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .counter-val .of { color: var(--fg-3); }
+
+  /* Day status banner */
+  .banner {
+    border-radius: var(--r-lg);
+    padding: 20px 24px;
+    font-size: 14px; line-height: 1.6;
+    border: 1px solid var(--line);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .banner-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .banner-icon i { font-size: 20px; }
+  .banner-success { background: linear-gradient(180deg, rgba(142,210,122,0.08), rgba(142,210,122,0.02)); border-color: rgba(142,210,122,0.2); }
+  .banner-success .banner-icon { background: rgba(142,210,122,0.14); color: var(--green); }
+  .banner-warning { background: linear-gradient(180deg, rgba(245,176,86,0.08), rgba(245,176,86,0.02)); border-color: rgba(245,176,86,0.2); }
+  .banner-warning .banner-icon { background: var(--amber-soft); color: var(--amber); }
+  .banner-neutral { background: rgba(255,255,255,0.025); }
+  .banner-neutral .banner-icon { background: rgba(255,255,255,0.05); color: var(--fg-1); }
+  .banner h4 { margin: 0 0 4px; font-weight: 500; font-size: 15px; letter-spacing: -0.01em; }
+  .banner p { margin: 0; color: var(--fg-2); font-size: 13px; }
+
+  /* Reset row */
+  .reset-row {
+    display: flex; justify-content: flex-end;
+    margin-top: 22px;
+  }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--fg-2);
+    padding: 9px 16px;
+    font: 500 12px var(--sans);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.04); color: var(--fg-0); border-color: var(--line-2); }
+  .reset-btn i { font-size: 13px; }
+
+  /* ===== GYM ===== */
+  .gym-hero {
+    position: relative;
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(245,176,86,0.10), transparent 50%),
+      linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 32px;
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+  .gym-hero::before {
+    content: '';
+    position: absolute;
+    right: -20px; bottom: -40px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 220px;
+    line-height: 0.8;
+    color: rgba(255,255,255,0.03);
+    letter-spacing: -0.06em;
+    pointer-events: none;
+  }
+  .gym-hero[data-tag]::before { content: attr(data-tag); }
+  .gym-hero .label { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; margin: 0 0 12px; }
+  .gym-hero h2 { font-family: var(--serif); font-weight: 400; font-size: 48px; margin: 0 0 8px; letter-spacing: -0.03em; line-height: 1; }
+  .gym-hero h2 .italic { font-style: italic; color: var(--amber); }
+  .gym-hero .focus { color: var(--fg-1); font-size: 16px; margin: 0 0 28px; max-width: 500px; }
+  .gym-meta {
+    display: flex; gap: 36px; flex-wrap: wrap;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .gym-meta-item .lbl { font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; margin: 0 0 6px; }
+  .gym-meta-item .val { font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--fg-0); margin: 0; letter-spacing: -0.01em; }
+
+  .exercise-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: all 0.25s ease;
+  }
+  .exercise-card.done {
+    background: rgba(142,210,122,0.04);
+    border-color: rgba(142,210,122,0.15);
+  }
+  .exercise-row { display: flex; gap: 14px; align-items: flex-start; }
+  .ex-num {
+    font: 400 22px var(--serif);
+    color: var(--fg-3);
+    width: 32px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+  }
+  .exercise-card.done .ex-num { color: var(--green); }
+  .ex-check {
+    width: 24px; height: 24px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 6px;
+    cursor: pointer;
+    background: rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+  }
+  .ex-check i { font-size: 14px; color: var(--bg-0); opacity: 0; transform: scale(0.3); transition: all 0.3s cubic-bezier(.5,1.7,.5,.8); }
+  .exercise-card.done .ex-check {
+    background: linear-gradient(135deg, var(--green), #6ec55a);
+    border-color: var(--green);
+  }
+  .exercise-card.done .ex-check i { opacity: 1; transform: scale(1); }
+  .ex-body { flex: 1; min-width: 0; }
+
+  .ex-title-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px;
+  }
+  .vid-btn {
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 11px var(--mono);
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .vid-btn:hover { background: var(--amber); color: var(--bg-0); }
+  .vid-btn i { font-size: 14px; }
+
+  .ex-name { font: 500 16px var(--sans); margin: 0; letter-spacing: -0.01em; }
+  .exercise-card.done .ex-name { color: var(--fg-2); }
+  .ex-prescription { font: 500 12px var(--mono); color: var(--amber); margin: 6px 0 0; letter-spacing: 0.04em; }
+  .ex-cue { font-size: 13px; color: var(--fg-2); margin: 10px 0 0; line-height: 1.5; }
+  .ex-log {
+    margin-top: 14px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .ex-log .icn { color: var(--fg-3); font-size: 14px; }
+  .ex-log input {
+    flex: 1;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font: 400 13px var(--mono);
+    color: var(--fg-0);
+    transition: border-color 0.15s ease;
+  }
+  .ex-log input::placeholder { color: var(--fg-3); }
+  .ex-log input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+
+  .back-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .back-pill {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .back-pill:hover { background: rgba(255,255,255,0.04); border-color: var(--line-2); }
+  .back-pill.done { background: rgba(142,210,122,0.05); border-color: rgba(142,210,122,0.18); }
+  .back-pill .b-check {
+    width: 22px; height: 22px; border-radius: 7px;
+    border: 1.5px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+  }
+  .back-pill .b-check i { font-size: 12px; color: var(--bg-0); opacity: 0; }
+  .back-pill.done .b-check { background: var(--green); border-color: var(--green); }
+  .back-pill.done .b-check i { opacity: 1; }
+  .back-pill .name { font: 500 13px var(--sans); margin: 0; letter-spacing: -0.01em; }
+  .back-pill .meta { font: 400 11px var(--sans); color: var(--fg-2); margin: 2px 0 0; }
+
+  /* ===== WEEK / METRICS ===== */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .metric {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .metric:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .metric.done { background: linear-gradient(180deg, rgba(142,210,122,0.06), rgba(142,210,122,0.01)); border-color: rgba(142,210,122,0.18); }
+  .metric-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .metric-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .metric-icon i { font-size: 18px; color: var(--fg-1); }
+  .metric.done .metric-icon { background: rgba(142,210,122,0.12); }
+  .metric.done .metric-icon i { color: var(--green); }
+  .metric-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; }
+  .metric-num {
+    font: 300 44px var(--serif);
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .metric-num .target { font-size: 18px; color: var(--fg-3); font-weight: 400; }
+  .metric-num .target::before { content: '/'; margin: 0 6px 0 4px; }
+  .metric-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin: 18px 0;
+    overflow: hidden;
+  }
+  .metric-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--ember));
+    transition: width 0.8s cubic-bezier(.2,.7,.2,1);
+    box-shadow: 0 0 12px var(--amber-glow);
+  }
+  .metric.done .metric-fill { background: linear-gradient(90deg, var(--green), #6ec55a); box-shadow: 0 0 12px rgba(142,210,122,0.5); }
+  .metric-ctrls { display: flex; gap: 8px; }
+  .metric-ctrls .ctrl-btn {
+    flex: 1; height: 32px; border-radius: 8px;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--line);
+  }
+  .metric-ctrls .ctrl-btn:hover { background: rgba(255,255,255,0.06); }
+
+  /* Quote / why panel */
+  .why-card {
+    background: linear-gradient(180deg, rgba(245,176,86,0.05), rgba(245,176,86,0.01));
+    border: 1px solid rgba(245,176,86,0.15);
+    border-radius: var(--r-lg);
+    padding: 26px 30px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--fg-1);
+    margin-top: 14px;
+    position: relative;
+  }
+  .why-card strong { color: var(--fg-0); font-weight: 500; }
+  .why-card .ember { color: var(--amber); font-weight: 500; }
+
+  /* ===== TIMELINE ===== */
+  .timeline { position: relative; padding-left: 4px; }
+  .timeline::before {
+    content: ''; position: absolute;
+    top: 0; bottom: 0; left: 38px;
+    width: 1px; background: var(--line);
+  }
+  .tline-week {
+    position: relative;
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 32px;
+    align-items: center;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    transition: all 0.3s ease;
+  }
+  .tline-week:last-child { border-bottom: none; }
+  .tline-week.past { opacity: 0.4; }
+  .tline-week.current {
+    background: linear-gradient(90deg, rgba(245,176,86,0.06), transparent 60%);
+    margin: 0 -22px;
+    padding: 22px;
+    border-radius: var(--r-md);
+    border-bottom-color: transparent;
+  }
+  .tline-num {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .tline-num .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--bg-1);
+    border: 1px solid var(--line-2);
+    margin-bottom: 8px;
+    position: relative; z-index: 1;
+  }
+  .tline-week.past .tline-num .dot { background: var(--fg-3); border-color: var(--fg-3); }
+  .tline-week.current .tline-num .dot {
+    background: var(--amber); border-color: var(--amber);
+    box-shadow: 0 0 0 4px rgba(245,176,86,0.15), 0 0 16px var(--amber-glow);
+    animation: pulseRing 2s ease-out infinite;
+  }
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(245,176,86,0.15), 0 0 16px var(--amber-glow); }
+    50%      { box-shadow: 0 0 0 10px rgba(245,176,86,0.0),  0 0 16px var(--amber-glow); }
+  }
+  .tline-num strong {
+    font-family: var(--serif); font-weight: 400; font-size: 32px;
+    line-height: 1; letter-spacing: -0.04em;
+  }
+  .tline-week.current .tline-num strong { color: var(--amber); }
+  .tline-num span { font: 600 9px var(--mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-3); margin-top: 4px; }
+  .tline-body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg-1); }
+  .tline-dates { font: 400 12px var(--mono) !important; color: var(--fg-3) !important; margin-top: 6px !important; letter-spacing: 0.04em; }
+  .tline-tag {
+    font: 600 9px var(--mono);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 6px 12px; border-radius: 6px;
+    white-space: nowrap;
+  }
+  .tag-past { color: var(--fg-3); }
+  .tag-now { background: var(--amber); color: var(--bg-0); box-shadow: 0 0 16px var(--amber-glow); }
+  .tag-future { color: var(--fg-2); border: 1px solid var(--line); }
+
+  /* ===== RULES ===== */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+  }
+  .rule-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 26px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .rule-card:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .rule-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -28px; right: -8px;
+    font: 300 140px var(--serif);
+    color: rgba(255,255,255,0.025);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .rule-num {
+    font: 600 9px var(--mono);
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--amber); margin: 0 0 12px;
+  }
+  .rule-title {
+    font: 400 22px var(--serif);
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .rule-body { font-size: 14px; color: var(--fg-2); line-height: 1.65; margin: 0; }
+  .rule-body ul { margin: 8px 0 0; padding-left: 20px; }
+  .rule-body li { margin: 4px 0; }
+  .rule-body strong { color: var(--fg-0); font-weight: 500; }
+  .rule-cap {
+    display: inline-block;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font: 500 11px var(--mono);
+    letter-spacing: 0.08em;
+    padding: 5px 10px; border-radius: 6px;
+    margin-top: 14px;
+  }
+
+  .lines-card {
+    background:
+      radial-gradient(80% 100% at 100% 100%, rgba(241,122,122,0.06), transparent 50%),
+      linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid rgba(241,122,122,0.15);
+    border-radius: var(--r-lg);
+    padding: 28px 30px;
+    margin-top: 18px;
+  }
+  .lines-card h3 {
+    font: 400 22px var(--serif);
+    margin: 0 0 18px;
+    letter-spacing: -0.02em;
+  }
+  .lines-card h3 .italic { font-style: italic; color: var(--rose); }
+  .lines-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .lines-list li {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .lines-list li:first-child { border-top: none; padding-top: 0; }
+  .lines-list .icn {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(241,122,122,0.10);
+    color: var(--rose);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .lines-list .icn i { font-size: 15px; }
+  .lines-list strong { color: var(--fg-0); font-weight: 500; display: block; margin-bottom: 2px; }
+  .lines-list span { color: var(--fg-2); }
+
+  .quote-block {
+    margin-top: 28px;
+    padding: 32px 40px;
+    background:
+      radial-gradient(80% 100% at 0% 0%, rgba(245,176,86,0.08), transparent 50%),
+      linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-block::before {
+    content: '"';
+    position: absolute;
+    top: -40px; left: 20px;
+    font-family: var(--serif);
+    font-size: 220px;
+    color: rgba(245,176,86,0.08);
+    line-height: 1;
+  }
+  .quote-block p.q {
+    font: 300 28px var(--serif);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--fg-0);
+    position: relative;
+    max-width: 720px;
+  }
+  .quote-block p.q em { font-style: italic; color: var(--amber); }
+  .quote-block .by {
+    margin-top: 18px;
+    font: 500 11px var(--mono);
+    color: var(--fg-3);
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
+  /* Float pill in hero */
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .hero-pill {
+    font: 500 11px var(--mono);
+    letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    color: var(--fg-1);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .hero-pill i { font-size: 12px; }
+  .hero-pill.gym { background: var(--amber-soft); border-color: rgba(245,176,86,0.25); color: var(--amber); }
+
+  @media (max-width: 800px) {
+    .shell { padding: 20px 16px 60px; }
+    .hero { padding: 28px 24px; }
+    .hero-row { flex-direction: column; align-items: flex-start; }
+    .dial { width: 160px; height: 160px; align-self: flex-end; }
+    .phase-strip { grid-template-columns: 1fr 1fr; }
+    .anchor-progress { grid-column: 1 / -1; align-items: flex-start; }
+    .tabs { overflow-x: auto; max-width: 100%; }
+    .tab { padding: 9px 16px; }
+    .gym-hero h2 { font-size: 36px; }
+    .greeting { font-size: 44px; }
+  }
+
+  /* ===== PROGRESS TAB ===== */
+  .progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .prog-stat {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+  }
+  .prog-stat .lbl {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--fg-3); font-weight: 600; margin: 0 0 10px;
+  }
+  .prog-stat .val {
+    font: 300 36px var(--serif);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--fg-0);
+    margin: 0;
+  }
+  .prog-stat .val .unit { font-size: 14px; color: var(--fg-3); font-weight: 400; margin-left: 4px; }
+  .prog-stat .delta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-2);
+    margin: 6px 0 0;
+    letter-spacing: 0.04em;
+  }
+  .prog-stat .delta.up { color: var(--green); }
+  .prog-stat .delta.down { color: var(--rose); }
+
+  .chart-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px 24px;
+    margin-bottom: 22px;
+  }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    font-size: 12px;
+    color: var(--fg-2);
+    margin-bottom: 14px;
+  }
+  .chart-legend .lg-item { display: flex; align-items: center; gap: 6px; }
+  .chart-legend .lg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  .manual-input-row {
+    display: flex; gap: 10px;
+    align-items: center;
+  }
+  .manual-input-row input {
+    flex: 1;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font: 400 13px var(--mono);
+    color: var(--fg-0);
+    transition: border-color 0.15s ease;
+  }
+  .manual-input-row input::placeholder { color: var(--fg-3); }
+  .manual-input-row input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--amber), var(--ember));
+    border: none;
+    color: var(--bg-0);
+    padding: 10px 18px;
+    font: 500 13px var(--sans);
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 14px -6px var(--amber-glow);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px -6px var(--amber-glow); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .prog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .prog-card-title { font: 500 16px var(--sans); margin: 0 0 4px; letter-spacing: -0.01em; }
+  .prog-card-sub { font-size: 12px; color: var(--fg-3); margin: 0 0 14px; }
+
+</style>
+
+<div class="tracker-root">
+<div class="stage">
+  <div class="aurora a"></div>
+  <div class="aurora b"></div>
+  <div class="aurora c"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span>Moodi Â· 84 Days</span>
+    </div>
+    <div>
+      <span class="live-dot"></span><span class="clock" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-row">
+      <div class="hero-left">
+        <p class="hero-eyebrow"><span class="sep"></span><span id="eyebrow-date">â€”</span></p>
+        <h1 class="greeting">Good <span class="accent" id="time-of-day">morning</span>,<br/>Moodi.</h1>
+        <p class="hero-sub" id="hero-sub">â€”</p>
+        <div class="hero-pills">
+          <span class="hero-pill" id="pill-phase"><i class="ti ti-flame"></i><span>Phase 1</span></span>
+          <span class="hero-pill gym" id="pill-gym"><i class="ti ti-barbell"></i><span id="pill-gym-text">Push</span></span>
+          <span class="hero-pill" id="pill-target"><i class="ti ti-target"></i><span>Offer by Dec</span></span>
+        </div>
+      </div>
+      <div class="dial">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%"  stop-color="#f5b056"/>
+              <stop offset="100%" stop-color="#e87a3e"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="6"/>
+          <circle class="fill"  cx="100" cy="100" r="86" fill="none" stroke-width="6" stroke-linecap="round"
+            stroke-dasharray="540" stroke-dashoffset="540" id="dial-fill"/>
+        </svg>
+        <div class="dial-center">
+          <div class="dial-num" id="dial-num">1</div>
+          <div class="dial-of">Day of 84</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-strip">
+      <div class="phase-item">
+        <p class="lbl">Phase</p>
+        <p class="val" id="phase-name">Foundation</p>
+      </div>
+      <div class="phase-item">
+        <p class="lbl">Week</p>
+        <p class="val"><span id="week-num">1</span> <span class="sm">of 12</span></p>
+      </div>
+      <div class="phase-item">
+        <p class="lbl">Days remaining</p>
+        <p class="val" id="days-left">83</p>
+      </div>
+      <div class="anchor-progress">
+        <span class="lbl">Today's anchors</span>
+        <div class="pip-row" id="pip-row">
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div>
+        </div>
+        <span class="lbl" id="anchor-text" style="color:var(--fg-2)">0 of 5 hit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="today">Today</button>
+    <button class="tab" data-tab="gym">Gym</button>
+    <button class="tab" data-tab="week">Week</button>
+    <button class="tab" data-tab="progress">Progress</button>
+    <button class="tab" data-tab="plan">Plan</button>
+    <button class="tab" data-tab="rules">Rules</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="panel active" id="panel-today">
+    <div class="day-nav">
+      <div>
+        <span class="day-nav-current" id="day-current-label">Today</span>
+        <span class="today-pill" id="today-pill" style="display:none">Live</span>
+      </div>
+      <div class="day-nav-btns">
+        <button class="day-nav-btn" id="day-prev" title="Previous day"><i class="ti ti-chevron-left"></i></button>
+        <button class="day-nav-btn" id="day-today" title="Jump to today"><i class="ti ti-target"></i></button>
+        <button class="day-nav-btn" id="day-next" title="Next day"><i class="ti ti-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Anchors <em>non-negotiable</em></p>
+      <span class="section-meta"><strong id="anchors-count">0</strong> / <span id="anchors-total">5</span></span>
+    </div>
+    <div class="task-list" id="anchors"></div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Floats <em>flex the timing</em></p>
+      <span class="section-meta"><strong id="floats-count">0</strong> / <span id="floats-total">4</span></span>
+    </div>
+    <div class="task-list" id="floats"></div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Status</p>
+    </div>
+    <div id="day-status"></div>
+
+    <div class="reset-row">
+      <button class="reset-btn" onclick="resetToday()"><i class="ti ti-refresh"></i>Reset this day</button>
+    </div>
+  </div>
+
+  <!-- GYM -->
+  <div class="panel" id="panel-gym">
+    <div class="day-nav">
+      <div>
+        <span class="day-nav-current" id="gym-day-label">Today's session</span>
+      </div>
+      <div class="day-nav-btns">
+        <button class="day-nav-btn" id="gym-prev"><i class="ti ti-chevron-left"></i></button>
+        <button class="day-nav-btn" id="gym-today"><i class="ti ti-target"></i></button>
+        <button class="day-nav-btn" id="gym-next"><i class="ti ti-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="gym-hero" id="gym-hero">
+      <p class="label">Today's session</p>
+      <h2 id="gym-name">â€”</h2>
+      <p class="focus" id="gym-focus">â€”</p>
+      <div class="gym-meta">
+        <div class="gym-meta-item"><p class="lbl">Duration</p><p class="val" id="gym-duration">â€”</p></div>
+        <div class="gym-meta-item"><p class="lbl">Rest</p><p class="val" id="gym-rest">â€”</p></div>
+        <div class="gym-meta-item"><p class="lbl">Exercises</p><p class="val" id="gym-volume">â€”</p></div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Pre-gym back reset <em>5 min</em></p>
+      <span class="section-meta"><strong id="back-count">0</strong> / 5</span>
+    </div>
+    <div class="back-grid" id="back-reset"></div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>At the gym</p>
+      <span class="section-meta"><strong id="ex-count">0</strong> / <span id="ex-total">â€”</span></span>
+    </div>
+    <div id="exercises"></div>
+
+    <div class="section-head" id="home-section-head" style="display:none;">
+      <p class="section-label"><span class="dash"></span>At home <em>no audience</em></p>
+      <span class="section-meta"><strong id="home-count">0</strong> / <span id="home-total">â€”</span></span>
+    </div>
+    <div id="home-followup"></div>
+
+    <div class="reset-row">
+      <button class="reset-btn" onclick="resetGym()"><i class="ti ti-refresh"></i>Reset today's gym</button>
+    </div>
+  </div>
+
+  <!-- WEEK -->
+  <div class="panel" id="panel-week">
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Weekly volume targets</p>
+      <span class="section-meta" id="week-range">â€”</span>
+    </div>
+    <div class="metrics-grid" id="metrics"></div>
+
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Why these numbers</p>
+    </div>
+    <div class="why-card">
+      <strong>Hit the weekly numbers and the daily schedule doesn't matter.</strong> Some days you do 12 applications, some days 4. Some days 4 hours of study, some days zero. Weekly is what counts. <span class="ember">40 apps Ã— 12 weeks = 480 applications</span> â€” the volume that lands offers in this market.
+    </div>
+
+    <div class="reset-row">
+      <button class="reset-btn" onclick="resetWeek()"><i class="ti ti-refresh"></i>Reset this week</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="panel" id="panel-progress">
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>The numbers <em>across all your days</em></p>
+      <span class="section-meta" id="progress-meta">â€”</span>
+    </div>
+
+    <!-- Hero stats grid -->
+    <div class="progress-stats" id="progress-stats"></div>
+
+    <!-- Anchors over last 14 days -->
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Last 14 days <em>anchors hit</em></p>
+      <span class="section-meta">target: <strong>5/day</strong></span>
+    </div>
+    <div class="chart-card">
+      <div style="position: relative; width: 100%; height: 240px;">
+        <canvas id="chart-anchors" role="img" aria-label="Bar chart showing anchors hit per day over the last 14 days">Anchors hit per day across the last 14 days.</canvas>
+      </div>
+    </div>
+
+    <!-- Weekly volume -->
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Weekly volume <em>last 4 weeks</em></p>
+      <span class="section-meta" id="weekly-meta">â€”</span>
+    </div>
+    <div class="chart-card">
+      <div class="chart-legend" id="weekly-legend"></div>
+      <div style="position: relative; width: 100%; height: 280px;">
+        <canvas id="chart-weekly" role="img" aria-label="Stacked bar chart of weekly job applications, cert study hours, and gym sessions">Weekly applications, cert hours, and gym sessions across the last 4 weeks.</canvas>
+      </div>
+    </div>
+
+    <!-- Weight log -->
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Weight <em>weekly weigh-in</em></p>
+      <span class="section-meta">target: <strong id="weight-target">â€” lbs</strong></span>
+    </div>
+    <div class="chart-card">
+      <div class="manual-input-row">
+        <input type="number" id="weight-input" placeholder="Today's weight (lbs)" step="0.1" min="100" max="400" />
+        <button class="btn-primary" onclick="logWeight()">Log weight</button>
+      </div>
+      <div style="position: relative; width: 100%; height: 240px; margin-top: 14px;">
+        <canvas id="chart-weight" role="img" aria-label="Line chart of weight over time">Weight over time.</canvas>
+      </div>
+    </div>
+
+    <!-- Pushup + pullup progression -->
+    <div class="prog-grid">
+      <div class="chart-card">
+        <h4 class="prog-card-title">Pushups</h4>
+        <p class="prog-card-sub">Max reps in one set</p>
+        <div class="manual-input-row">
+          <input type="number" id="pushup-input" placeholder="Max reps" min="0" max="100" />
+          <button class="btn-primary" onclick="logPushup()">Log</button>
+        </div>
+        <div style="position: relative; width: 100%; height: 180px; margin-top: 12px;">
+          <canvas id="chart-pushup" role="img" aria-label="Line chart of pushup max reps over time">Pushup max reps over time.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h4 class="prog-card-title">Pull-ups</h4>
+        <p class="prog-card-sub">Max reps (or hang seconds for dead hangs)</p>
+        <div class="manual-input-row">
+          <input type="number" id="pullup-input" placeholder="Max reps / hang sec" min="0" max="100" />
+          <button class="btn-primary" onclick="logPullup()">Log</button>
+        </div>
+        <div style="position: relative; width: 100%; height: 180px; margin-top: 12px;">
+          <canvas id="chart-pullup" role="img" aria-label="Line chart of pull-up max reps over time">Pull-up max reps over time.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>Export</p>
+    </div>
+    <div class="chart-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+      <div>
+        <p style="margin:0; font-size:14px; color:var(--fg-1);">Download all your tracked data</p>
+        <p style="margin:4px 0 0; font-size:12px; color:var(--fg-3);">CSV file with daily anchors, gym sessions, weight, pushups, pullups</p>
+      </div>
+      <button class="btn-primary" onclick="exportCSV()"><i class="ti ti-download" style="margin-right:6px"></i>Export CSV</button>
+    </div>
+
+    <div class="reset-row">
+      <button class="reset-btn" onclick="resetProgress()"><i class="ti ti-refresh"></i>Reset progression logs</button>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="panel" id="panel-plan">
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>12 weeks <em>May 19 â†’ August 10</em></p>
+      <span class="section-meta">Week <strong id="plan-current-week">1</strong> of 12</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="quote-block">
+      <p class="q">The <em>8-applications-per-day</em> rule is the real engine. Everything else is supporting cast.</p>
+      <p class="by">Your plan Â· locked in May 18</p>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="panel" id="panel-rules">
+    <div class="section-head">
+      <p class="section-label"><span class="dash"></span>The 5 flex rules</p>
+    </div>
+    <div class="rules-grid" id="rules"></div>
+
+    <div class="lines-card">
+      <h3>The 3 lines you <span class="italic">don't cross</span></h3>
+      <ul class="lines-list">
+        <li>
+          <span class="icn"><i class="ti ti-barbell"></i></span>
+          <div><strong>Gym 5Ã— per week</strong><span>Anchored to your existing plan, don't renegotiate.</span></div>
+        </li>
+        <li>
+          <span class="icn"><i class="ti ti-moon-stars"></i></span>
+          <div><strong>Sundays off</strong><span>Burning Sunday = burning out.</span></div>
+        </li>
+        <li>
+          <span class="icn"><i class="ti ti-briefcase"></i></span>
+          <div><strong>25 applications per week minimum</strong><span>Below this, the math doesn't work.</span></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+  // ============ CONFIG ============
+  const START_DATE = new Date('2026-05-19T00:00:00');
+  const TOTAL_DAYS = 84;
+  const STORE_PREFIX = 'moodi_v5_';
+
+  const ANCHORS = [
+    { id: 'gym',     icon: 'ti-barbell',   title: 'Gym session',         meta: 'See Gym tab for today\'s session' },
+    { id: 'apps',    icon: 'ti-briefcase', title: '8 job applications', meta: 'Security + Tier 1 non-tech roles', counter: true, target: 8 },
+    { id: 'study',   icon: 'ti-book-2',    title: 'Cert study',         meta: 'Google Cert â†’ Security+ (Week 5+)', counter: true, target: 2, unit: 'hr' },
+    { id: 'protein', icon: 'ti-meat',      title: 'Protein target hit',  meta: '~130g Â· use shake to top up if short' },
+    { id: 'sleep',   icon: 'ti-moon-stars',title: 'In bed by 11pm',      meta: 'Phone in another room. No negotiating.' }
+  ];
+
+  const FLOATS = [
+    { id: 'leetcode', icon: 'ti-code',     title: '1 LeetCode problem',     meta: 'NeetCode 75 Â· any time' },
+    { id: 'project',  icon: 'ti-folder',   title: 'Project work',           meta: '30 min minimum Â· 2 hrs ideal' },
+    { id: 'linkedin', icon: 'ti-users',    title: 'LinkedIn DM + engage',   meta: '1 DM + 10 min Â· BU alums at target cos' },
+    { id: 'steps',    icon: 'ti-walk',     title: '8K+ steps for the day',  meta: 'Outside walks, between classes, errands' }
+  ];
+
+  const WEEKLY = [
+    { id: 'apps',    label: 'Applications',    target: 40, icon: 'ti-briefcase' },
+    { id: 'cert',    label: 'Cert study hrs',  target: 12, icon: 'ti-book-2' },
+    { id: 'gym',     label: 'Gym sessions',    target: 5,  icon: 'ti-barbell' },
+    { id: 'protein', label: 'Protein days hit',target: 5,  icon: 'ti-meat' },
+    { id: 'leet',    label: 'LeetCode',        target: 5,  icon: 'ti-code' },
+    { id: 'dms',     label: 'LinkedIn DMs',    target: 8,  icon: 'ti-users' },
+    { id: 'commits', label: 'GitHub commits',  target: 3,  icon: 'ti-brand-github' }
+  ];
+
+  const GYM_DAYS = {
+    1: {
+      name: 'Push', tag: 'PUSH', subtitle: 'Chest Â· Shoulders Â· Triceps',
+      focus: 'Chest Â· Shoulders Â· Triceps',
+      duration: '~35 min', rest: '90s compound Â· 60s isolation',
+      exercises: [
+        { name: 'Incline treadmill walk', sets: '15 min', cue: 'Your proven warmup. 13% incline Â· 2.5 mph. No handrails.', vid: 'https://www.youtube.com/results?search_query=%22how+to+walk+on+an+incline+treadmill%22+posture' },
+        { name: 'Dumbbell bench press (flat)', sets: '3 Ã— 10', cue: 'Lower DBs to chest under control. Slightly wider than shoulders. Don\'t bang them at top.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+bench+press+guide' },
+        { name: 'Seated dumbbell shoulder press', sets: '3 Ã— 10', cue: 'Bench with back support. Press straight up. Don\'t arch back or lock elbows.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+shoulder+press' },
+        { name: 'Dumbbell lateral raise', sets: '3 Ã— 12', cue: 'Standing, arms slightly bent. Raise to shoulder height â€” not above. Light weight only.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+lateral+raise' },
+        { name: 'Cable tricep pushdown', sets: '3 Ã— 12', cue: 'Rope or bar. Elbows pinned at sides. Squeeze at bottom for 1 second.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+triceps+pushdown' }
+      ],
+      homeFollowup: [
+        { name: 'Pushup progression', sets: '3 Ã— max', cue: 'Current level (wall â†’ incline â†’ knee â†’ negative â†’ full). 2 reps from failure.', vid: 'https://www.youtube.com/results?search_query=%22Hampton%22+hybrid+calisthenics+pushup+progression' },
+        { name: 'Plank', sets: '3 Ã— 30â€“45s', cue: 'Straight head to heels. Brace abs. No sag, no pike.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+how+to+plank+correctly' }
+      ]
+    },
+    2: {
+      name: 'Pull', tag: 'PULL', subtitle: 'Back Â· Biceps Â· Pull-up training',
+      focus: 'Back Â· Biceps Â· Rear delts Â· Pull-up progression',
+      duration: '~40 min', rest: '90s compound Â· 60s isolation',
+      exercises: [
+        { name: 'Incline treadmill walk', sets: '15 min', cue: '13% Â· 2.5 mph. Same as Push day.', vid: 'https://www.youtube.com/results?search_query=%22how+to+walk+on+an+incline+treadmill%22+posture' },
+        { name: 'Lat pulldown', sets: '3 Ã— 10', cue: 'Pull bar to upper chest, NOT behind neck. Squeeze shoulder blades. Trains the pull-up movement.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+lat+pulldown' },
+        { name: 'One-arm dumbbell row', sets: '3 Ã— 10 each side', cue: 'Knee on bench, other foot planted. Pull elbow toward hip. Squeeze back at top.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+row' },
+        { name: 'Assisted pull-up / dead hang', sets: '3 Ã— 5â€“8', cue: 'W1-2: dead hangs 15-20s. W3+: assisted machine or negative pull-ups. Building toward real pull-ups.', vid: 'https://www.youtube.com/results?search_query=%22Athlean-X%22+pull+up+progression+beginner' },
+        { name: 'Dumbbell bicep curl', sets: '3 Ã— 12', cue: 'Standing, palms forward. Elbows pinned â€” no shoulder swing. Slow on the way down.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+bicep+curl' },
+        { name: 'Face pulls (cable)', sets: '3 Ã— 15', cue: 'Rope at face height. Pull to forehead, elbows wide and high. Posture saver.', vid: 'https://www.youtube.com/results?search_query=%22Athlean-X%22+face+pull' }
+      ],
+      homeFollowup: [
+        { name: 'Dead bug', sets: '3 Ã— 10 per side', cue: 'On back. Lower back pressed flat. Opposite arm + leg, slow and controlled.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+dead+bug' }
+      ]
+    },
+    3: {
+      name: 'Walk + Core', tag: 'WALK', subtitle: 'Your signature day Â· Active recovery',
+      focus: 'Cardio Â· Core Â· Recovery',
+      duration: '30 min gym + 15 min home', rest: 'Minimal Â· keep moving',
+      exercises: [
+        { name: 'Incline treadmill walk', sets: '30 min', cue: 'YOUR signature. 13% incline Â· 2.5 mph. The thing you proved you can do for a month. No handrails.', vid: 'https://www.youtube.com/results?search_query=%22how+to+walk+on+an+incline+treadmill%22+posture' }
+      ],
+      homeFollowup: [
+        { name: 'Plank', sets: '3 Ã— 30â€“45s', cue: 'Brace hard. Don\'t let hips drop or pike.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+how+to+plank+correctly' },
+        { name: 'Glute bridge', sets: '3 Ã— 15', cue: 'On back, knees bent. Drive hips up, squeeze glutes at top for 1 sec, lower slow.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+glute+bridge' },
+        { name: 'Dead bug', sets: '3 Ã— 10 per side', cue: 'Slow and controlled. Press lower back to floor throughout.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+dead+bug' },
+        { name: 'Pushup progression', sets: '3 Ã— max', cue: 'Current level. 2 from failure.', vid: 'https://www.youtube.com/results?search_query=%22Hampton%22+hybrid+calisthenics+pushup+progression' }
+      ]
+    },
+    4: {
+      name: 'Legs', tag: 'LEGS', subtitle: 'Quads Â· Hams Â· Glutes',
+      focus: 'Quads Â· Hamstrings Â· Glutes Â· Calves',
+      duration: '~45 min', rest: '120s on leg press Â· 90s elsewhere',
+      exercises: [
+        { name: 'Treadmill warmup', sets: '5â€“10 min', cue: 'Easy pace. Save the legs for the lifts.', vid: 'https://www.youtube.com/results?search_query=easy+treadmill+warmup+legs' },
+        { name: 'Dumbbell goblet squat', sets: '3 Ã— 10', cue: 'Hold one DB at chest. Sit BACK like sitting in a chair. Knees track over toes. Light weight while learning.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+goblet+squat' },
+        { name: 'Leg press machine', sets: '3 Ã— 10', cue: 'Feet shoulder-width on platform. Lower until knees â‰ˆ 90Â°. Don\'t go below â€” protects back.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+leg+press' },
+        { name: 'Seated leg curl machine', sets: '3 Ã— 12', cue: 'Hamstrings only. Slow on the way back â€” 2 second eccentric.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+seated+leg+curl' },
+        { name: 'Leg extension machine', sets: '3 Ã— 12', cue: 'Squeeze quads at top for 1 second. Lower under control.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+leg+extension' },
+        { name: 'Standing calf raise (DB or machine)', sets: '3 Ã— 15', cue: 'Full range â€” heel below platform, all the way up to ball of foot.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+calf+raise' }
+      ],
+      homeFollowup: [
+        { name: 'Glute bridge', sets: '3 Ã— 15', cue: 'Finisher at home. Squeeze the glutes hard at top.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+glute+bridge' }
+      ]
+    },
+    5: {
+      name: 'Dumbbells', tag: 'DB DAY', subtitle: 'Full body dumbbells + pull-up attempt',
+      focus: 'Full body with dumbbells',
+      duration: '~45 min', rest: '90s between sets',
+      exercises: [
+        { name: 'Incline treadmill walk', sets: '10 min', cue: 'Shorter warmup today â€” saving energy for lifts.', vid: 'https://www.youtube.com/results?search_query=%22how+to+walk+on+an+incline+treadmill%22+posture' },
+        { name: 'Dumbbell bench press', sets: '3 Ã— 10', cue: 'Different rep day. Lower DBs to chest under control.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+bench+press+guide' },
+        { name: 'One-arm dumbbell row', sets: '3 Ã— 10 each', cue: 'Knee on bench. Pull elbow toward hip. Squeeze back at top.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+row' },
+        { name: 'Dumbbell goblet squat', sets: '3 Ã— 10', cue: 'Light to moderate weight. Chest up, knees out.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+goblet+squat' },
+        { name: 'Seated dumbbell shoulder press', sets: '3 Ã— 10', cue: 'Bench with back support. Same as Push day.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+shoulder+press' },
+        { name: 'Dumbbell bicep curl', sets: '3 Ã— 12', cue: 'Slow tempo. No swing.', vid: 'https://www.youtube.com/results?search_query=%22Renaissance+Periodization%22+dumbbell+bicep+curl' },
+        { name: 'Pull-up attempt', sets: '3 attempts', cue: 'Assisted machine, negative pull-ups, or full once ready. Just attempt â€” that\'s the work.', vid: 'https://www.youtube.com/results?search_query=%22Athlean-X%22+pull+up+progression+beginner' }
+      ],
+      homeFollowup: [
+        { name: 'Plank', sets: '3 Ã— 30s', cue: 'Quick finisher. Brace hard.', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+how+to+plank+correctly' }
+      ]
+    },
+    6: null, 0: null
+  };
+
+  const MORNING_RESET = [
+    { name: 'Dead bug',                 meta: '3 Ã— 10 each side Â· press lower back flat', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+dead+bug' },
+    { name: 'Glute bridge',             meta: '3 Ã— 15 Â· hold 2 sec at top', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+glute+bridge' },
+    { name: 'Half-kneeling hip flexor', meta: '30s each side Â· tuck pelvis under', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+hip+flexor+stretch' },
+    { name: 'Cat-cow',                  meta: '10 slow reps Â· breathe with movement', vid: 'https://www.youtube.com/results?search_query=%22Squat+University%22+cat+cow' },
+    { name: 'Wall pushup + brace',      meta: '10 reps Â· brace like taking a punch', vid: 'https://www.youtube.com/results?search_query=%22Hampton%22+hybrid+calisthenics+wall+pushup' }
+  ];
+
+  const TIMELINE = [
+    { week: 1,  dates: 'May 19 â€“ 25',      milestone: 'Resume rewrite done. First 30 apps out. Google Cert Course 3 done.' },
+    { week: 2,  dates: 'May 26 â€“ Jun 1',  milestone: 'Project 1 started. 70 apps cumulative. Google Cert Course 4.' },
+    { week: 3,  dates: 'Jun 2 â€“ 8',        milestone: 'Project 1 at 50%. Google Cert Course 5â€“6. 110 apps.' },
+    { week: 4,  dates: 'Jun 9 â€“ 15',       milestone: 'Google Cert COMPLETE. Cancel Coursera. Project 1 done. 150 apps.' },
+    { week: 5,  dates: 'Jun 16 â€“ 22',      milestone: 'Security+ pivot. Professor Messer Domain 1â€“2. Project 2 starts. 190 apps.' },
+    { week: 6,  dates: 'Jun 23 â€“ 29',      milestone: 'Sec+ Domain 3â€“4. Buy voucher ($213). Schedule exam Aug 5. 230 apps.' },
+    { week: 7,  dates: 'Jun 30 â€“ Jul 6',  milestone: 'Sec+ Domain 5. Project 2 done. First practice exam. 270 apps.' },
+    { week: 8,  dates: 'Jul 7 â€“ 13',       milestone: 'Full review. Jason Dion practice tests. 310 apps.' },
+    { week: 9,  dates: 'Jul 14 â€“ 20',      milestone: 'Practice exams 75%+. Behavioral prep starts. 350 apps.' },
+    { week: 10, dates: 'Jul 21 â€“ 27',      milestone: 'Mock interviews 3Ã—/week. Final Sec+ review.' },
+    { week: 11, dates: 'Jul 28 â€“ Aug 3',  milestone: 'Aug 5: Take Security+. Light review week.' },
+    { week: 12, dates: 'Aug 4 â€“ 10',       milestone: 'Decompress. Update LinkedIn with cert. Interview pipeline active.' }
+  ];
+
+  const RULES = [
+    { num: '01', title: 'Trade time, don\'t skip', body: `<p class="rule-body">3pm event eats your applications block? Move applications to 8pm. Brunch at 9am? Move cert study to 1pm. <strong>Trade, don't subtract.</strong></p>` },
+    { num: '02', title: 'The minimum viable day', body: `<p class="rule-body">On a really busy day, drop to MVP:<ul><li>Gym (or 20-min back routine)</li><li>3 applications, not 8</li><li>1 hour cert study, not 2</li><li>Skip LeetCode + project + LinkedIn that day</li></ul></p><span class="rule-cap">MAX 2 MVP DAYS / WEEK</span>` },
+    { num: '03', title: 'The weekend banking rule', body: `<p class="rule-body">Missed cert hours Monâ€“Fri? <strong>Bank them onto Saturday.</strong> Never Sunday. Sunday stays off, period.</p>` },
+    { num: '04', title: 'Events get a hard cap', body: `<p class="rule-body"><ul><li>Phase 1â€“2 (Mayâ€“July): max 2 evening events / week</li><li>Phase 3 (August): max 1 evening event / week</li><li><strong>No events</strong> the night before practice exams or real interviews</li></ul></p>` },
+    { num: '05', title: 'Did I move the needle?', body: `<p class="rule-body">Every night ask: did I hit at least 3 of 5 anchors today?<ul><li><strong>4â€“5 anchors</strong> â†’ good day, sleep proud</li><li><strong>2â€“3</strong> â†’ okay, adjust tomorrow</li><li><strong>0â€“1</strong> â†’ real talk, what's going on?</li></ul>Pattern matters more than perfection.</p>` }
+  ];
+
+  // ============ STATE ============
+  let state = { day:{}, gym:{}, week:{} };
+  let viewOffset = 0;
+
+  const dateForOffset = o => { const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+o); return d; };
+  const dKey = (d, p) => `${p}:${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const weekKeyFor = d => {
+    const dow = (d.getDay()+6)%7; const mon = new Date(d); mon.setDate(d.getDate()-dow);
+    return `week:${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;
+  };
+  const dayNumber = d => {
+    const diff = Math.floor((d - START_DATE)/86400000);
+    return Math.max(1, Math.min(TOTAL_DAYS, diff+1));
+  };
+  const phaseFor = n => n <= 28 ? 'Foundation' : n <= 56 ? 'Build & Apply' : 'Exam & Interview';
+  const phaseTagFor = n => n <= 28 ? 'Phase 1' : n <= 56 ? 'Phase 2' : 'Phase 3';
+
+  async function loadKey(key) {
+    try {
+      const r = await window.storage.get(STORE_PREFIX+key);
+      return r && r.value ? JSON.parse(r.value) : {};
+    } catch { return {}; }
+  }
+  async function saveKey(key, val) {
+    try { await window.storage.set(STORE_PREFIX+key, JSON.stringify(val)); } catch {}
+  }
+
+  async function loadState() {
+    const v = dateForOffset(viewOffset);
+    state.day = await loadKey(dKey(v,'day'));
+    state.gym = await loadKey(dKey(v,'gym'));
+    state.week = await loadKey(weekKeyFor(new Date()));
+  }
+  const saveDay  = () => { saveKey(dKey(dateForOffset(viewOffset),'day'),  state.day); };
+  const saveGym  = () => { saveKey(dKey(dateForOffset(viewOffset),'gym'),  state.gym); };
+  const saveWeek = () => { saveKey(weekKeyFor(new Date()), state.week); };
+
+  // Task helpers
+  const getTask = id => state.day[id] || { done:false, count:0 };
+  const setTask = (id,v) => { state.day[id] = {...getTask(id),...v}; saveDay(); render(); };
+  const getEx = i => state.gym['ex'+i] || { done:false, log:'' };
+  const setEx = (i,v) => { state.gym['ex'+i] = {...getEx(i),...v}; saveGym(); render(); };
+  const getHome = i => state.gym['home'+i] || { done:false, log:'' };
+  const setHome = (i,v) => { state.gym['home'+i] = {...getHome(i),...v}; saveGym(); render(); };
+  const getBack = i => !!state.gym['back'+i];
+  const setBack = (i,v) => { state.gym['back'+i] = v; saveGym(); render(); };
+  const getMetric = id => state.week[id]||0;
+  const setMetric = (id,v) => { state.week[id] = Math.max(0,v); saveWeek(); render(); };
+
+  // Public actions
+  window.toggleTask = id => setTask(id, {done: !getTask(id).done});
+  window.adjustCounter = (id, delta) => {
+    const t = getTask(id); const next = Math.max(0,(t.count||0)+delta);
+    const a = ANCHORS.find(x=>x.id===id);
+    setTask(id, {count: next, done: a && next >= a.target});
+  };
+  window.toggleExercise = i => setEx(i, {done: !getEx(i).done});
+  window.updateExLog = (i, val) => { state.gym['ex'+i] = {...getEx(i), log: val}; saveGym(); };
+  window.toggleHome = i => setHome(i, {done: !getHome(i).done});
+  window.updateHomeLog = (i, val) => { state.gym['home'+i] = {...getHome(i), log: val}; saveGym(); };
+  window.toggleBack = i => setBack(i, !getBack(i));
+  window.adjustMetric = (id, d) => setMetric(id, getMetric(id)+d);
+  window.resetToday = () => { state.day = {}; saveDay(); render(); };
+  window.resetGym = () => { state.gym = {}; saveGym(); render(); };
+  window.resetWeek = () => { state.week = {}; saveWeek(); render(); };
+
+  // ============ FORMATTING ============
+  const dateLabel = d => d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const dateShort = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const weekRangeLabel = d => {
+    const dow=(d.getDay()+6)%7; const m=new Date(d); m.setDate(d.getDate()-dow); const s=new Date(m); s.setDate(m.getDate()+6);
+    return `${dateShort(m)} â€“ ${dateShort(s)}`;
+  };
+  const timeOfDay = () => {
+    const h = new Date().getHours();
+    if (h<5) return 'night';
+    if (h<12) return 'morning';
+    if (h<17) return 'afternoon';
+    if (h<21) return 'evening';
+    return 'night';
+  };
+
+  function ensurePips(count) {
+    const row = document.getElementById('pip-row');
+    if (!row) return;
+    if (row.children.length !== count) {
+      row.innerHTML = Array.from({length: count}).map(() => '<div class="pip"></div>').join('');
+    }
+  }
+
+  // ============ RENDER ============
+  function render() {
+    const viewDate = dateForOffset(viewOffset);
+    const dayN = dayNumber(viewDate);
+    const isToday = viewOffset === 0;
+
+    // Hero
+    document.getElementById('eyebrow-date').textContent = dateLabel(viewDate).toUpperCase();
+    document.getElementById('time-of-day').textContent = isToday ? timeOfDay() : 'day';
+    document.getElementById('hero-sub').textContent = `${phaseFor(dayN)} Â· The first ${TOTAL_DAYS} days of the rest of your career.`;
+
+    // Pills
+    document.querySelector('#pill-phase span').textContent = phaseTagFor(dayN);
+    const gpill = gymPillFor(viewDate);
+    document.getElementById('pill-gym-text').textContent = gpill;
+
+    // Dial
+    document.getElementById('dial-num').textContent = dayN;
+    const dialEl = document.getElementById('dial-fill');
+    const circ = 2 * Math.PI * 86;
+    dialEl.setAttribute('stroke-dasharray', circ);
+    dialEl.setAttribute('stroke-dashoffset', circ * (1 - dayN/TOTAL_DAYS));
+
+    // Phase strip
+    document.getElementById('phase-name').textContent = phaseFor(dayN);
+    document.getElementById('week-num').textContent = Math.ceil(dayN/7);
+    document.getElementById('days-left').textContent = TOTAL_DAYS - dayN;
+
+    // Day nav
+    document.getElementById('day-current-label').textContent = isToday ? 'Today' : viewOffset === -1 ? 'Yesterday' : viewOffset === 1 ? 'Tomorrow' : dateLabel(viewDate);
+    document.getElementById('today-pill').style.display = isToday ? 'inline-block' : 'none';
+    document.getElementById('day-prev').disabled = viewOffset <= -7;
+    document.getElementById('day-next').disabled = viewOffset >= 7;
+    document.getElementById('gym-prev').disabled = viewOffset <= -7;
+    document.getElementById('gym-next').disabled = viewOffset >= 7;
+    document.getElementById('gym-day-label').textContent = isToday ? 'Today\'s session' : dateLabel(viewDate);
+
+    // Anchors
+    let anchorsDone = 0;
+    const ah = ANCHORS.map(a => {
+      const t = getTask(a.id);
+      let done = false;
+      let body;
+      if (a.counter) {
+        const cur = t.count || 0;
+        done = cur >= a.target;
+        body = `
+          <div class="counter-ui">
+            <button class="ctrl-btn" onclick="event.stopPropagation();adjustCounter('${a.id}', -1)">âˆ’</button>
+            <span class="counter-val">${cur}${a.unit||''}<span class="of"> / ${a.target}${a.unit||''}</span></span>
+            <button class="ctrl-btn" onclick="event.stopPropagation();adjustCounter('${a.id}', 1)">+</button>
+          </div>`;
+      } else {
+        done = t.done;
+        body = '';
+      }
+      if (done) anchorsDone++;
+      const click = a.counter ? '' : `onclick="toggleTask('${a.id}')"`;
+      return `
+        <div class="task ${a.counter?'counter-task':''} ${done?'done':''}" ${click}>
+          <div class="check"><i class="ti ti-check"></i></div>
+          <div class="task-icon-wrap"><i class="ti ${a.icon}"></i></div>
+          <div class="task-body">
+            <p class="task-title">${a.title}</p>
+            <p class="task-meta">${a.meta}</p>
+          </div>
+          ${body}
+          <span class="task-tag tag-anchor">Anchor</span>
+        </div>`;
+    }).join('');
+    document.getElementById('anchors').innerHTML = ah;
+    document.getElementById('anchors-count').textContent = anchorsDone;
+    document.getElementById('anchors-total').textContent = ANCHORS.length;
+
+    // Anchor pips (dynamic to match anchor count)
+    ensurePips(ANCHORS.length);
+    document.querySelectorAll('#pip-row .pip').forEach((p,i)=>{
+      p.classList.toggle('on', i < anchorsDone);
+    });
+    document.getElementById('anchor-text').textContent = `${anchorsDone} of ${ANCHORS.length} hit`;
+
+    // Floats
+    let floatsDone = 0;
+    const fh = FLOATS.map(f => {
+      const t = getTask(f.id);
+      if (t.done) floatsDone++;
+      return `
+        <div class="task ${t.done?'done':''}" onclick="toggleTask('${f.id}')">
+          <div class="check"><i class="ti ti-check"></i></div>
+          <div class="task-icon-wrap"><i class="ti ${f.icon}"></i></div>
+          <div class="task-body">
+            <p class="task-title">${f.title}</p>
+            <p class="task-meta">${f.meta}</p>
+          </div>
+          <span class="task-tag tag-float">Float</span>
+        </div>`;
+    }).join('');
+    document.getElementById('floats').innerHTML = fh;
+    document.getElementById('floats-count').textContent = floatsDone;
+    document.getElementById('floats-total').textContent = FLOATS.length;
+
+    // Status (scaled to 5 anchors)
+    let banner;
+    if (anchorsDone === 5) banner = ['banner-success','ti-check','Perfect day.','All 5 anchors hit. Sleep proud.'];
+    else if (anchorsDone >= 4) banner = ['banner-success','ti-check','Good day.',`${anchorsDone} of 5 anchors hit. Sleep proud.`];
+    else if (anchorsDone === 3) banner = ['banner-warning','ti-alert-triangle','Decent day.','3 of 5 anchors hit. Push for 4 tomorrow.'];
+    else if (anchorsDone >= 1) banner = ['banner-warning','ti-alert-triangle',`${anchorsDone} of 5 anchors hit.`,'Tomorrow, aim for at least 3.'];
+    else banner = ['banner-neutral','ti-hourglass','Day in progress.','Aim for 3 of 5 anchors minimum.'];
+    document.getElementById('day-status').innerHTML = `
+      <div class="banner ${banner[0]}">
+        <div class="banner-icon"><i class="ti ${banner[1]}"></i></div>
+        <div><h4>${banner[2]}</h4><p>${banner[3]}</p></div>
+      </div>`;
+
+    renderGym(viewDate);
+    renderWeek();
+    renderTimeline(dayN);
+    renderRules();
+  }
+
+  function gymDayFor(d) { return GYM_DAYS[d.getDay()]; }
+  function gymPillFor(d) {
+    const g = gymDayFor(d);
+    if (!g) return d.getDay() === 0 ? 'Rest' : 'Off / Makeup';
+    return g.name;
+  }
+
+  function renderGym(viewDate) {
+    const g = gymDayFor(viewDate);
+    const hero = document.getElementById('gym-hero');
+    const dow = viewDate.getDay();
+
+    if (!g) {
+      hero.removeAttribute('data-tag');
+      document.getElementById('gym-name').innerHTML = dow === 0 ? '<span class="italic">Sunday</span> â€” off' : '<span class="italic">Saturday</span> â€” off';
+      document.getElementById('gym-focus').textContent = dow === 0 ? 'Sacred rest. Don\'t burn it.' : 'Light walk if you want. Catch up on cert hours if you missed any.';
+      document.getElementById('gym-duration').textContent = 'â€”';
+      document.getElementById('gym-rest').textContent = 'â€”';
+      document.getElementById('gym-volume').textContent = '0';
+      document.getElementById('back-reset').innerHTML = `<div class="banner banner-neutral" style="grid-column:1/-1"><div class="banner-icon"><i class="ti ti-moon-stars"></i></div><div><h4>Rest day</h4><p>No back reset required, but doing it never hurts.</p></div></div>`;
+      document.getElementById('exercises').innerHTML = '';
+      document.getElementById('ex-count').textContent = '0';
+      document.getElementById('ex-total').textContent = '0';
+      document.getElementById('back-count').textContent = '0';
+      const homeHead = document.getElementById('home-section-head');
+      const homeEl = document.getElementById('home-followup');
+      if (homeHead) homeHead.style.display = 'none';
+      if (homeEl) homeEl.innerHTML = '';
+      return;
+    }
+
+    hero.setAttribute('data-tag', g.tag);
+    document.getElementById('gym-name').innerHTML = `${g.name} <span class="italic">${g.subtitle}</span>`;
+    document.getElementById('gym-focus').textContent = g.focus;
+    document.getElementById('gym-duration').textContent = g.duration;
+    document.getElementById('gym-rest').textContent = g.rest;
+    document.getElementById('gym-volume').textContent = g.exercises.length;
+
+    let bd = 0;
+    document.getElementById('back-reset').innerHTML = MORNING_RESET.map((b,i) => {
+      const done = getBack(i); if (done) bd++;
+      return `
+        <div class="back-pill ${done?'done':''}" onclick="toggleBack(${i})">
+          <div class="b-check"><i class="ti ti-check"></i></div>
+          <div style="flex:1;"><p class="name">${b.name}</p><p class="meta">${b.meta}</p></div>
+          <a href="${b.vid}" target="_blank" rel="noopener noreferrer" class="vid-btn" onclick="event.stopPropagation()"><i class="ti ti-brand-youtube"></i></a>
+        </div>`;
+    }).join('');
+    document.getElementById('back-count').textContent = bd;
+
+    let ed = 0;
+    document.getElementById('exercises').innerHTML = g.exercises.map((ex,i) => {
+      const e = getEx(i); if (e.done) ed++;
+      return `
+        <div class="exercise-card ${e.done?'done':''}">
+          <div class="exercise-row">
+            <span class="ex-num">${String(i+1).padStart(2,'0')}</span>
+            <div class="ex-check" onclick="toggleExercise(${i})"><i class="ti ti-check"></i></div>
+            <div class="ex-body">
+              <div class="ex-title-row">
+                <p class="ex-name">${ex.name}</p>
+                <a href="${ex.vid}" target="_blank" rel="noopener noreferrer" class="vid-btn" title="Watch form video" onclick="event.stopPropagation()"><i class="ti ti-brand-youtube"></i> Watch</a>
+              </div>
+              <p class="ex-prescription">${ex.sets}</p>
+              <p class="ex-cue">${ex.cue}</p>
+              <div class="ex-log">
+                <i class="ti ti-edit icn"></i>
+                <input type="text" placeholder="Log: weight Ã— reps" value="${(e.log||'').replace(/"/g, '&quot;')}" oninput="updateExLog(${i}, this.value)"/>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('ex-count').textContent = ed;
+    document.getElementById('ex-total').textContent = g.exercises.length;
+
+    // Home followup
+    const home = g.homeFollowup || [];
+    const homeHead = document.getElementById('home-section-head');
+    const homeEl = document.getElementById('home-followup');
+    if (home.length === 0) {
+      homeHead.style.display = 'none';
+      homeEl.innerHTML = '';
+    } else {
+      homeHead.style.display = 'flex';
+      let hd = 0;
+      homeEl.innerHTML = home.map((ex, i) => {
+        const e = getHome(i); if (e.done) hd++;
+        const idx = i;
+        return `
+          <div class="exercise-card ${e.done?'done':''}">
+            <div class="exercise-row">
+              <span class="ex-num" style="color:var(--teal)">H${String(i+1).padStart(2,'0')}</span>
+              <div class="ex-check" onclick="toggleHome(${idx})"><i class="ti ti-check"></i></div>
+              <div class="ex-body">
+                <div class="ex-title-row">
+                  <p class="ex-name">${ex.name}</p>
+                  <a href="${ex.vid}" target="_blank" rel="noopener noreferrer" class="vid-btn" title="Watch form video" onclick="event.stopPropagation()"><i class="ti ti-brand-youtube"></i> Watch</a>
+                </div>
+                <p class="ex-prescription" style="color:var(--teal)">${ex.sets}</p>
+                <p class="ex-cue">${ex.cue}</p>
+                <div class="ex-log">
+                  <i class="ti ti-edit icn"></i>
+                  <input type="text" placeholder="Notes (optional)" value="${(e.log||'').replace(/"/g, '&quot;')}" oninput="updateHomeLog(${idx}, this.value)"/>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('home-count').textContent = hd;
+      document.getElementById('home-total').textContent = home.length;
+    }
+  }
+
+  function renderWeek() {
+    document.getElementById('week-range').textContent = weekRangeLabel(new Date());
+    document.getElementById('metrics').innerHTML = WEEKLY.map(m => {
+      const val = getMetric(m.id);
+      const pct = Math.min(100, Math.round((val/m.target)*100));
+      const done = val >= m.target;
+      return `
+        <div class="metric ${done?'done':''}">
+          <div class="metric-top">
+            <span class="metric-label">${m.label}</span>
+            <div class="metric-icon"><i class="ti ${m.icon}"></i></div>
+          </div>
+          <p class="metric-num">${val}<span class="target">${m.target}</span></p>
+          <div class="metric-bar"><div class="metric-fill" style="width:${pct}%"></div></div>
+          <div class="metric-ctrls">
+            <button class="ctrl-btn" onclick="adjustMetric('${m.id}', -1)">âˆ’</button>
+            <button class="ctrl-btn" onclick="adjustMetric('${m.id}', 1)">+</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderTimeline(dayN) {
+    const cw = Math.max(1, Math.min(12, Math.ceil(dayN/7)));
+    document.getElementById('plan-current-week').textContent = cw;
+    document.getElementById('timeline').innerHTML = TIMELINE.map(w => {
+      const past = w.week < cw, cur = w.week === cw;
+      const klass = past ? 'past' : cur ? 'current' : 'future';
+      const tagC = past ? 'tag-past' : cur ? 'tag-now' : 'tag-future';
+      const tagT = past ? 'Done' : cur ? 'Now' : 'Coming';
+      return `
+        <div class="tline-week ${klass}">
+          <div class="tline-num"><div class="dot"></div><strong>${String(w.week).padStart(2,'0')}</strong><span>Week</span></div>
+          <div class="tline-body"><p>${w.milestone}</p><p class="tline-dates">${w.dates}</p></div>
+          <span class="tline-tag ${tagC}">${tagT}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function renderRules() {
+    document.getElementById('rules').innerHTML = RULES.map(r => `
+      <div class="rule-card" data-num="${r.num}">
+        <p class="rule-num">Rule ${r.num}</p>
+        <h3 class="rule-title">${r.title}</h3>
+        ${r.body}
+      </div>
+    `).join('');
+  }
+
+  // ============ TABS ============
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const target = t.dataset.tab;
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-'+target).classList.add('active');
+    });
+  });
+
+  // ============ DAY NAV ============
+  const navStep = async (delta) => { viewOffset = Math.max(-7, Math.min(7, viewOffset + delta)); await loadState(); render(); };
+  document.getElementById('day-prev').onclick = () => navStep(-1);
+  document.getElementById('day-next').onclick = () => navStep(1);
+  document.getElementById('day-today').onclick = async () => { viewOffset = 0; await loadState(); render(); };
+  document.getElementById('gym-prev').onclick = () => navStep(-1);
+  document.getElementById('gym-next').onclick = () => navStep(1);
+  document.getElementById('gym-today').onclick = async () => { viewOffset = 0; await loadState(); render(); };
+
+  // Keyboard nav + tab shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft') navStep(-1);
+    else if (e.key === 'ArrowRight') navStep(1);
+    else if (e.key === 't' || e.key === 'T') { (async () => { viewOffset = 0; await loadState(); render(); })(); }
+    const map = {'1':'today','2':'gym','3':'week','4':'progress','5':'plan','6':'rules'};
+    if (map[e.key]) {
+      const tab = document.querySelector(`.tab[data-tab="${map[e.key]}"]`);
+      if (tab) tab.click();
+    }
+  });
+
+  // ============ LIVE CLOCK ============
+  function tick() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const ss = String(d.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${hh}:${mm}:${ss}`;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Mouse follow for task hover gradient
+  document.addEventListener('mousemove', e => {
+    document.querySelectorAll('.task').forEach(t => {
+      const r = t.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 100;
+      t.style.setProperty('--mx', x + '%');
+    });
+  });
+
+  // ============ PROGRESS TAB ============
+  const PROG_PREFIX = STORE_PREFIX + 'prog_';
+  let progressCharts = {};
+
+  async function loadProgKey(key) {
+    try {
+      const r = await window.storage.get(PROG_PREFIX + key);
+      return r && r.value ? JSON.parse(r.value) : [];
+    } catch { return []; }
+  }
+  async function saveProgKey(key, arr) {
+    try { await window.storage.set(PROG_PREFIX + key, JSON.stringify(arr)); } catch {}
+  }
+
+  // Load all daily/weekly storage by listing keys
+  async function loadAllDayData() {
+    const result = [];
+    try {
+      const list = await window.storage.list(STORE_PREFIX);
+      const keys = (list && list.keys) || [];
+      for (const k of keys) {
+        if (!k.startsWith(STORE_PREFIX + 'day:')) continue;
+        try {
+          const r = await window.storage.get(k);
+          if (r && r.value) {
+            const date = k.replace(STORE_PREFIX + 'day:', '');
+            const data = JSON.parse(r.value);
+            result.push({ date, data });
+          }
+        } catch {}
+      }
+    } catch {}
+    return result.sort((a,b) => a.date.localeCompare(b.date));
+  }
+  async function loadAllWeekData() {
+    const result = [];
+    try {
+      const list = await window.storage.list(STORE_PREFIX);
+      const keys = (list && list.keys) || [];
+      for (const k of keys) {
+        if (!k.startsWith(STORE_PREFIX + 'week:')) continue;
+        try {
+          const r = await window.storage.get(k);
+          if (r && r.value) {
+            const monday = k.replace(STORE_PREFIX + 'week:', '');
+            const data = JSON.parse(r.value);
+            result.push({ monday, data });
+          }
+        } catch {}
+      }
+    } catch {}
+    return result.sort((a,b) => a.monday.localeCompare(b.monday));
+  }
+
+  function countAnchorsForDay(dayData) {
+    let count = 0;
+    for (const a of ANCHORS) {
+      const t = dayData[a.id];
+      if (!t) continue;
+      if (a.counter) {
+        if ((t.count||0) >= a.target) count++;
+      } else if (t.done) count++;
+    }
+    return count;
+  }
+
+  function calcStreak(allDays) {
+    // count consecutive days from today backwards where anchorsDone >= 3
+    const dayMap = {};
+    allDays.forEach(d => { dayMap[d.date] = countAnchorsForDay(d.data); });
+    let streak = 0;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    for (let i = 0; i < TOTAL_DAYS; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const hits = dayMap[key];
+      if (hits === undefined && i === 0) continue; // skip if today not started
+      if (hits === undefined) break;
+      if (hits >= 3) streak++; else break;
+    }
+    return streak;
+  }
+
+  async function renderProgress() {
+    const allDays = await loadAllDayData();
+    const allWeeks = await loadAllWeekData();
+    const weights = await loadProgKey('weight');
+    const pushups = await loadProgKey('pushup');
+    const pullups = await loadProgKey('pullup');
+
+    // Hero stats
+    const tracked = allDays.length;
+    const perfectDays = allDays.filter(d => countAnchorsForDay(d.data) === 5).length;
+    const goodDays = allDays.filter(d => countAnchorsForDay(d.data) >= 3).length;
+    const streak = calcStreak(allDays);
+    const latestWeight = weights.length ? weights[weights.length - 1].v : null;
+    const startWeight = weights.length ? weights[0].v : null;
+    const weightDelta = (latestWeight !== null && startWeight !== null) ? (latestWeight - startWeight) : null;
+
+    document.getElementById('progress-meta').textContent = `${tracked} days tracked`;
+    document.getElementById('weight-target').textContent = '220 lbs';
+
+    const statsEl = document.getElementById('progress-stats');
+    statsEl.innerHTML = `
+      <div class="prog-stat">
+        <p class="lbl">Current streak</p>
+        <p class="val">${streak}<span class="unit">days</span></p>
+        <p class="delta">3+ anchors hit in a row</p>
+      </div>
+      <div class="prog-stat">
+        <p class="lbl">Perfect days</p>
+        <p class="val">${perfectDays}<span class="unit">/ ${tracked||1}</span></p>
+        <p class="delta">All 5 anchors hit</p>
+      </div>
+      <div class="prog-stat">
+        <p class="lbl">Good days</p>
+        <p class="val">${goodDays}<span class="unit">/ ${tracked||1}</span></p>
+        <p class="delta">3+ anchors hit</p>
+      </div>
+      <div class="prog-stat">
+        <p class="lbl">Weight</p>
+        <p class="val">${latestWeight !== null ? latestWeight : 'â€”'}<span class="unit">${latestWeight !== null ? 'lbs' : ''}</span></p>
+        <p class="delta ${weightDelta !== null && weightDelta < 0 ? 'up' : (weightDelta !== null && weightDelta > 0 ? 'down' : '')}">${weightDelta !== null ? (weightDelta > 0 ? '+' : '') + weightDelta.toFixed(1) + ' lbs from start' : 'Log to start'}</p>
+      </div>
+    `;
+
+    // Anchors chart - last 14 days
+    const dayMap = {};
+    allDays.forEach(d => { dayMap[d.date] = countAnchorsForDay(d.data); });
+    const today = new Date(); today.setHours(0,0,0,0);
+    const labels14 = [];
+    const data14 = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      labels14.push(d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }));
+      data14.push(dayMap[key] || 0);
+    }
+    if (progressCharts.anchors) progressCharts.anchors.destroy();
+    progressCharts.anchors = new Chart(document.getElementById('chart-anchors'), {
+      type: 'bar',
+      data: {
+        labels: labels14,
+        datasets: [{
+          label: 'Anchors hit',
+          data: data14,
+          backgroundColor: data14.map(v => v === 5 ? '#8ed27a' : v >= 3 ? '#f5b056' : v >= 1 ? '#e87a3e' : 'rgba(255,255,255,0.08)'),
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 5, ticks: { color: 'rgba(246,243,236,0.32)', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          x: { ticks: { color: 'rgba(246,243,236,0.52)' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // Weekly volume chart - last 4 weeks
+    const todayMonday = new Date(today);
+    todayMonday.setDate(today.getDate() - ((today.getDay()+6) % 7));
+    const wkLabels = [];
+    const apps = [], cert = [], gym = [];
+    for (let i = 3; i >= 0; i--) {
+      const m = new Date(todayMonday); m.setDate(todayMonday.getDate() - i*7);
+      const key = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}-${String(m.getDate()).padStart(2,'0')}`;
+      const wk = allWeeks.find(w => w.monday === key);
+      wkLabels.push(`Wk of ${m.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`);
+      apps.push((wk && wk.data.apps) || 0);
+      cert.push((wk && wk.data.cert) || 0);
+      gym.push((wk && wk.data.gym) || 0);
+    }
+    document.getElementById('weekly-meta').textContent = `targets: 40 apps Â· 12 hrs Â· 5 gym`;
+    document.getElementById('weekly-legend').innerHTML = `
+      <div class="lg-item"><div class="lg-swatch" style="background:#f5b056"></div>Applications</div>
+      <div class="lg-item"><div class="lg-swatch" style="background:#58d3c4"></div>Cert hours</div>
+      <div class="lg-item"><div class="lg-swatch" style="background:#8ed27a"></div>Gym sessions</div>
+    `;
+    if (progressCharts.weekly) progressCharts.weekly.destroy();
+    progressCharts.weekly = new Chart(document.getElementById('chart-weekly'), {
+      type: 'bar',
+      data: {
+        labels: wkLabels,
+        datasets: [
+          { label: 'Applications', data: apps, backgroundColor: '#f5b056', borderRadius: 4 },
+          { label: 'Cert hours',   data: cert, backgroundColor: '#58d3c4', borderRadius: 4 },
+          { label: 'Gym sessions', data: gym,  backgroundColor: '#8ed27a', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: 'rgba(246,243,236,0.32)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          x: { ticks: { color: 'rgba(246,243,236,0.52)' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // Weight chart
+    if (progressCharts.weight) progressCharts.weight.destroy();
+    progressCharts.weight = new Chart(document.getElementById('chart-weight'), {
+      type: 'line',
+      data: {
+        labels: weights.map(w => new Date(w.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})),
+        datasets: [{
+          label: 'Weight (lbs)',
+          data: weights.map(w => w.v),
+          borderColor: '#f5b056',
+          backgroundColor: 'rgba(245,176,86,0.12)',
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: '#f5b056',
+          pointRadius: 4,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { ticks: { color: 'rgba(246,243,236,0.32)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          x: { ticks: { color: 'rgba(246,243,236,0.52)' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // Pushup chart
+    if (progressCharts.pushup) progressCharts.pushup.destroy();
+    progressCharts.pushup = new Chart(document.getElementById('chart-pushup'), {
+      type: 'line',
+      data: {
+        labels: pushups.map(w => new Date(w.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})),
+        datasets: [{
+          label: 'Pushups (max)',
+          data: pushups.map(w => w.v),
+          borderColor: '#58d3c4',
+          backgroundColor: 'rgba(88,211,196,0.12)',
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: '#58d3c4',
+          pointRadius: 4,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: 'rgba(246,243,236,0.32)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          x: { ticks: { color: 'rgba(246,243,236,0.52)' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // Pullup chart
+    if (progressCharts.pullup) progressCharts.pullup.destroy();
+    progressCharts.pullup = new Chart(document.getElementById('chart-pullup'), {
+      type: 'line',
+      data: {
+        labels: pullups.map(w => new Date(w.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})),
+        datasets: [{
+          label: 'Pull-ups / hang',
+          data: pullups.map(w => w.v),
+          borderColor: '#8ed27a',
+          backgroundColor: 'rgba(142,210,122,0.12)',
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: '#8ed27a',
+          pointRadius: 4,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: 'rgba(246,243,236,0.32)' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          x: { ticks: { color: 'rgba(246,243,236,0.52)' }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Log functions
+  window.logWeight = async () => {
+    const input = document.getElementById('weight-input');
+    const v = parseFloat(input.value);
+    if (!isFinite(v) || v < 100 || v > 400) { input.focus(); return; }
+    const arr = await loadProgKey('weight');
+    arr.push({ t: Date.now(), v });
+    await saveProgKey('weight', arr);
+    input.value = '';
+    renderProgress();
+  };
+  window.logPushup = async () => {
+    const input = document.getElementById('pushup-input');
+    const v = parseInt(input.value, 10);
+    if (!isFinite(v) || v < 0) { input.focus(); return; }
+    const arr = await loadProgKey('pushup');
+    arr.push({ t: Date.now(), v });
+    await saveProgKey('pushup', arr);
+    input.value = '';
+    renderProgress();
+  };
+  window.logPullup = async () => {
+    const input = document.getElementById('pullup-input');
+    const v = parseInt(input.value, 10);
+    if (!isFinite(v) || v < 0) { input.focus(); return; }
+    const arr = await loadProgKey('pullup');
+    arr.push({ t: Date.now(), v });
+    await saveProgKey('pullup', arr);
+    input.value = '';
+    renderProgress();
+  };
+  window.resetProgress = async () => {
+    if (!confirm('Clear all weight, pushup, and pullup logs? This cannot be undone.')) return;
+    await saveProgKey('weight', []);
+    await saveProgKey('pushup', []);
+    await saveProgKey('pullup', []);
+    renderProgress();
+  };
+
+  // CSV export
+  window.exportCSV = async () => {
+    const allDays = await loadAllDayData();
+    const weights = await loadProgKey('weight');
+    const pushups = await loadProgKey('pushup');
+    const pullups = await loadProgKey('pullup');
+
+    let csv = 'date,anchors_hit,gym,apps,study_hr,protein,sleep,leetcode,project,linkedin,steps\n';
+    allDays.forEach(d => {
+      const x = d.data;
+      const hits = countAnchorsForDay(x);
+      const gym = x.gym && x.gym.done ? 1 : 0;
+      const apps = (x.apps && x.apps.count) || 0;
+      const study = (x.study && x.study.count) || 0;
+      const protein = x.protein && x.protein.done ? 1 : 0;
+      const sleep = x.sleep && x.sleep.done ? 1 : 0;
+      const leetcode = x.leetcode && x.leetcode.done ? 1 : 0;
+      const project = x.project && x.project.done ? 1 : 0;
+      const linkedin = x.linkedin && x.linkedin.done ? 1 : 0;
+      const steps = x.steps && x.steps.done ? 1 : 0;
+      csv += `${d.date},${hits},${gym},${apps},${study},${protein},${sleep},${leetcode},${project},${linkedin},${steps}\n`;
+    });
+    csv += '\n\nweight_log\ndate,weight_lbs\n';
+    weights.forEach(w => { csv += `${new Date(w.t).toISOString().slice(0,10)},${w.v}\n`; });
+    csv += '\n\npushup_log\ndate,max_reps\n';
+    pushups.forEach(w => { csv += `${new Date(w.t).toISOString().slice(0,10)},${w.v}\n`; });
+    csv += '\n\npullup_log\ndate,max_reps_or_hang_sec\n';
+    pullups.forEach(w => { csv += `${new Date(w.t).toISOString().slice(0,10)},${w.v}\n`; });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `moodi_tracker_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Re-render when Progress tab is opened
+  const progressTab = document.querySelector('.tab[data-tab="progress"]');
+  if (progressTab) {
+    progressTab.addEventListener('click', () => {
+      // Chart.js needs the DOM visible to size correctly. Wait a tick.
+      setTimeout(() => renderProgress(), 50);
+    });
+  }
+
+  // INIT
+  (async () => { await loadState(); render(); })();
+
+  // Refresh phase/clock at midnight
+  setInterval(() => {
+    if (viewOffset === 0) { (async () => { await loadState(); render(); })(); }
+  }, 60000);
+})();
+</script>
+
+</div>
+
+</body>
+</html>
